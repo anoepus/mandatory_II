@@ -1,4 +1,5 @@
 import { users } from "../db/users.js"; //fake db gemt in memory array
+import db from "../db/connection.js";
 
 import { comparePassword } from "../util/password.js";
 import { hashPassword } from "../util/password.js";
@@ -7,7 +8,9 @@ export async function authLogin(req, res, next) {
 	const username = req.body.username;
 	const password = req.body.password;
 	//fake db lookup
-	const user = users.find(u => u.username === username);
+	//const user = users.find(u => u.username === username);
+	const user = db.prepare("SELECT * FROM users;").all();
+
 	if (!user) { //hvis user er undefined vil validpassword crash før tjekket
 		return res.status(401).send({ error: "Invalid Credentials" });
 	};

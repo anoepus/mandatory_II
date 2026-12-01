@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 
 async function run() {
-  const plainPassword = 'admin';
+  const plainPassword = 'test';
   const saltRounds = 14;
 
   // Hash password

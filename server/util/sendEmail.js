@@ -1,4 +1,4 @@
-import transporter from "./nodemailer";
+import transporter from "./emailTransport.js";
 
 export function sendVerificationLink (user, link) {
 	const options = {

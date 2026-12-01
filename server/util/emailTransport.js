@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 
-//REFRESH TOKEN EXPIRE EFTER 7 DAGE (LAV NY PÅ GCP)
+//REFRESH TOKEN EXPIRE EFTER 7 DAGE (LAV NY PÅ https://developers.google.com/oauthplayground)
 const transporter = nodemailer.createTransport({
 	service: "gmail", //default gmail SMTP settings i nodemailer
 	auth: {
