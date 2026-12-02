@@ -1,13 +1,11 @@
 <script>
 	import { fetchPost } from "../../util/fetch.js";
+	import { navigate } from "svelte-routing";
 
 	let username = "";
 	let password = "";
 
 	async function handleSubmit() {
-		console.log(username);
-		console.log(password);
-
 		const response = await fetchPost(
 			"/auth/login",
 			{
@@ -15,7 +13,11 @@
 				password: password
 			}
 		);
-		console.log(response);
+		if (response.data) {
+			navigate("/");
+		} else {
+			alert("Login failed. Please check your credentials.");
+		}
 	}
 </script>
 
