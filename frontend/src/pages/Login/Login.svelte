@@ -4,21 +4,29 @@
 	let username = "";
 	let password = "";
 
-	function handleSubmit() {
+	async function handleSubmit() {
 		console.log(username);
 		console.log(password);
 
-		const response = fetchPost()
+		const response = await fetchPost(
+			"/auth/login",
+			{
+				username: username,
+				password: password
+			}
+		);
+		console.log(response);
 	}
 </script>
 
 <h3>Login</h3>
-<form on:submit={handleSubmit}>
+<form on:submit|preventDefault={handleSubmit}>
 	<input
 		bind:value={username}
 		type="text"
 		name="username"
 		placeholder="username"
+		required
 	/>
 	<br>
 	<input 
@@ -26,6 +34,7 @@
 		type="password"
 		name="password"
 		placeholder="password"
+		required
 	/>
 	<br>
 	<button type="submit">Login</button>

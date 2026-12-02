@@ -7,9 +7,9 @@ import { hashPassword } from "../util/password.js";
 export async function authLogin(req, res, next) {
 	const username = req.body.username;
 	const password = req.body.password;
-	//fake db lookup
-	//const user = users.find(u => u.username === username);
-	const user = db.prepare("SELECT * FROM users;").all();
+	//returns js object
+	//prepare statement first, and then replace placeholder ? with variable using .get to avoid sql injections
+	const user = db.prepare("SELECT * FROM users WHERE username = ?;").get(username);
 
 	if (!user) { //hvis user er undefined vil validpassword crash før tjekket
 		return res.status(401).send({ error: "Invalid Credentials" });
@@ -25,38 +25,41 @@ export async function authLogin(req, res, next) {
 };
 
 export async function saveUser(req, res, next) {
-	//fake DB lookup (increment id)
-	const lastUser = users.findLast((user) => user.id);
-	let id = Number(lastUser.id);
-	id++;
-
-	const email = req.body.email;
+	const email = req.body.email.toLowerCase().trim(); //normalize email to avoid duplicates
 	const username = req.body.username;
 	const password = req.body.password;
 
-	const findExistingEmail = users.find((u) => u.email === email);
-	const findExistingUsername = users.find((u) => u.username === username);
+	if (!email || typeof email !== "string" || !username || typeof username !== "string" || !password || typeof password !== "string") {
+		console.log("No email, username or password provided");
+		return res.status(400).send({ error: "The email, username or password is not valid, please try again" });
+	} else if (password.length < 8) {
+		console.log("Password is too weak");
+		return res.status(400).send({ error: "Password should be at least 8 characters" });
+	} else if (password.length > 100) {
+		console.log("Password is too long");
+		return res.status(400).send({ error: "Password should not be above 100 characters" });
+	};
+
+	const findExistingEmail = db.prepare("SELECT * FROM users WHERE email = ?;").get(email);
+	const findExistingUsername = db.prepare("SELECT * FROM users WHERE username = ?;").get(username);
+
 	if (findExistingEmail) {
 		console.log("Email already taken");
 		return res.status(409).send({ error: `Email ${email} already taken` });
 	} else if (findExistingUsername) {
 		console.log("Username already taken");
 		return res.status(409).send({ error: `Username ${username} already taken` });
-	} else if (password.length < 8) {
-		console.log("Password is too weak");
-		return res.status(400).send({ error: "Password should be at least 8 characters" });
 	};
+
 	const hashedPassword = await hashPassword(password);
 
-	const user = {
-		"id": id,
-		"email": email,
-		"username": username,
-		"password": hashedPassword,
-		"isVerified": false
-	};
-	//save to DB
-	users.push(user);
-	console.log(users);
+	try {
+		const saveUser = db.prepare("INSERT INTO users (email, username, password, verified_email) VALUES (?, ?, ?, ?);").run(email, username, hashedPassword, 0);
+		console.log(saveUser);
+	} catch (error) {
+		console.log(error);
+		return res.status(500).send({ error: "User failed to save in database" });
+	}
+
 	next();
 };
