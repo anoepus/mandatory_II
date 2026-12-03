@@ -6,6 +6,7 @@ Node.js backend
 Backend kan ikke køre uden disse variables
 ----
 env variables
+
 **SERVER**
 PORT=
 HOST=
