@@ -2,8 +2,7 @@
 Mandatory opgave i fullstack node.js
 
 ### Server
-Node.js backend
-Backend kan ikke køre uden disse variables
+Node.js backend kan ikke køre uden disse variables
 ----
 env variables
 
