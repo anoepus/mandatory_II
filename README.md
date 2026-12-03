@@ -4,6 +4,7 @@ Mandatory opgave i fullstack node.js
 ### Server
 Node.js backend kan ikke køre uden disse variables
 ----
+
 env variables
 
 **SERVER**
@@ -29,6 +30,7 @@ GCP_REFRESH_TOKEN=
 JWT_ACCESS_TOKEN=
 
 JWT_REFRESH_TOKEN=
+
 ----
 
 ### WebFramework
