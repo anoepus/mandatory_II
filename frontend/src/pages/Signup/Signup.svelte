@@ -1,5 +1,8 @@
 <script>
 	import { fetchPost } from "../../util/fetch.js";
+	import { navigate } from "svelte-routing";
+	import { Toaster, toast } from 'svelte-sonner';
+	
 	let email = "";
 	let username = "";
 	let password = "";
@@ -9,6 +12,10 @@
 		console.log(username);
 		console.log(password);
 
+		if (password.length < 8) {
+			alert("Password must be at least 8 characters long.");
+		};
+
 		const response = await fetchPost(
 			"/auth/register",
 			{
@@ -17,10 +24,18 @@
 				password: password
 			}
 		);
+		if (response.error) {
+			toast.error(response.error);
+			return
+		};
+		if (response.data) {
+			toast("Please verify your email before logging in.");
+			navigate("/login");
+		};
 		console.log(response);
 	}
 </script>
-
+<Toaster />
 <h3>Signup</h3>
 <form on:submit|preventDefault={handleSubmit}>
 	<input

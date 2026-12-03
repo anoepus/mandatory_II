@@ -14,13 +14,19 @@ export async function authLogin(req, res, next) {
 	if (!user) { //hvis user er undefined vil validpassword crash før tjekket
 		return res.status(401).send({ error: "Invalid Credentials" });
 	};
+
 	const validPassword = await comparePassword(password, user.password);
 	if (!validPassword) {
 		return res.status(401).send({ error: "Invalid Credentials" });
 	};
 
+	if (user.verified_email === 0) {
+		return res.status(403).send({ error: "Please verify your email before logging in" });
+	};
+
 	req.session.user = user.email;
 	console.log("user saved in session", req.session.user);
+
 	next();
 };
 

@@ -1,6 +1,8 @@
 <script>
 	import { fetchPost } from "../../util/fetch.js";
 	import { navigate } from "svelte-routing";
+	import { Toaster, toast } from 'svelte-sonner';
+	import { user } from "../../stores/user.js";
 
 	let username = "";
 	let password = "";
@@ -13,14 +15,19 @@
 				password: password
 			}
 		);
+		if(response.error) {
+			toast.error(response.error);
+			return
+		};
 		if (response.data) {
+			user.set(response.data);
+			toast.success("Login successful!");
 			navigate("/");
-		} else {
-			alert("Login failed. Please check your credentials.");
-		}
+
+		};
 	}
 </script>
-
+<Toaster />
 <h3>Login</h3>
 <form on:submit|preventDefault={handleSubmit}>
 	<input
